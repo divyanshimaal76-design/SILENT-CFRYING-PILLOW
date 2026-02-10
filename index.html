@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Silent Crying Pillow - Comfort Reimagined</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --primary-accent: #6a994e; /* Avocado Green */
+            --warm-glow: #ffae42;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); /* Softer Green bg */
+            overflow-x: hidden;
+            color: #1f2937;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .glass-dark {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7c7c7; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1; 
+        }
+
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100vh;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        /* Content Layout */
+        .content-wrapper {
+            width: 50%;
+            padding-top: 100px;
+            padding-left: 5%;
+            padding-right: 5%;
+            z-index: 20;
+            position: relative;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Mobile Layout Adjustments */
+        @media (max-width: 1024px) {
+            #canvas-container {
+                width: 100%;
+                height: 50vh;
+                position: relative;
+                top: 0;
+            }
+            .content-wrapper {
+                width: 100%;
+                padding-top: 2rem;
+            }
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="text-center">
+            <div class="text-4xl mb-4 text-emerald-500"><i class="fas fa-moon fa-spin"></i></div>
+            <p class="text-gray-500 tracking-widest uppercase text-sm">Initializing Comfort...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass rounded-full px-6 py-3">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-cloud text-emerald-600 text-xl"></i>
+                <span class="font-serif font-bold text-xl tracking-tight text-gray-800">SilentCrying<span class="text-emerald-500">.</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-600">
+                <a href="#features" class="hover:text-emerald-600 transition">Features</a>
+                <a href="#technology" class="hover:text-emerald-600 transition">Technology</a>
+                <a href="#specs" class="hover:text-emerald-600 transition">Specs</a>
+            </div>
+            <button class="bg-emerald-600 text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-emerald-700 transition shadow-lg transform hover:scale-105">
+                Pre-order $50
+            </button>
+        </div>
+    </nav>
+
+    <!-- 3D Canvas Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Main Content -->
+    <main class="relative">
+        
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center content-wrapper">
+            <div class="animate-float">
+                <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold tracking-wide mb-4 border border-emerald-200">
+                    NEW AVOCADO EDITION
+                </span>
+                <h1 class="text-5xl md:text-7xl font-bold leading-tight mb-6 text-gray-900">
+                    Comfort that <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-600">feels natural.</span>
+                </h1>
+                <p class="text-lg text-gray-600 mb-8 max-w-md leading-relaxed">
+                    The Silent Crying Pillow now features an ergonomic avocado contour. It absorbs sound, provides gentle warmth, and hugs your face perfectly.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button id="demo-trigger" class="bg-gray-900 text-white px-8 py-3 rounded-xl font-medium shadow-xl hover:bg-gray-800 transition flex items-center gap-2">
+                        <span>Interactive Demo</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </button>
+                    <button class="glass px-8 py-3 rounded-xl font-medium text-gray-700 hover:bg-white transition flex items-center gap-2">
+                        <i class="fas fa-play-circle text-emerald-500"></i>
+                        <span>Watch Film</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive 3D Controls -->
+            <div class="mt-12 p-6 glass rounded-2xl max-w-md shadow-sm border border-white/50">
+                <h3 class="text-sm font-bold uppercase text-gray-400 mb-4 tracking-wider">Product Controls</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-warmth" class="flex flex-col items-center justify-center p-4 rounded-xl bg-white hover:bg-orange-50 transition border border-gray-100 group">
+                        <i class="fas fa-sun text-2xl text-gray-400 group-hover:text-orange-500 mb-2 transition"></i>
+                        <span class="text-xs font-semibold text-gray-500">Warmth Mode</span>
+                    </button>
+                    <button id="btn-vibrate" class="flex flex-col items-center justify-center p-4 rounded-xl bg-white hover:bg-indigo-50 transition border border-gray-100 group">
+                        <i class="fas fa-wave-square text-2xl text-gray-400 group-hover:text-indigo-500 mb-2 transition"></i>
+                        <span class="text-xs font-semibold text-gray-500">Vibration</span>
+                    </button>
+                    <button id="btn-xray" class="col-span-2 flex flex-row items-center justify-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition border border-gray-100 group">
+                        <i class="fas fa-layer-group text-gray-400 group-hover:text-blue-500 transition"></i>
+                        <span class="text-xs font-semibold text-gray-500">View Internal Components</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-24 content-wrapper">
+            <h2 class="text-3xl font-bold mb-12">Engineered for <br/>Emotional Release</h2>
+            <div class="grid grid-cols-1 gap-6">
+                <!-- Card 1 -->
+                <div class="feature-card glass p-8 rounded-2xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition">
+                        <i class="fas fa-volume-mute text-6xl"></i>
+                    </div>
+                    <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-6 text-indigo-600">
+                        <i class="fas fa-volume-mute"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Sound Absorption</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Multi-density acoustic foam layers dampen vocal frequencies by up to 45dB, allowing for vocal release without disturbing others.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="feature-card glass p-8 rounded-2xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition">
+                        <i class="fas fa-hand-holding-heart text-6xl"></i>
+                    </div>
+                    <div class="w-12 h-12 bg-rose-100 rounded-full flex items-center justify-center mb-6 text-rose-600">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Haptic Soothing</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Simulates a human heartbeat or gentle purring vibration to stimulate the vagus nerve and downregulate the nervous system.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="feature-card glass p-8 rounded-2xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition">
+                        <i class="fas fa-leaf text-6xl"></i>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mb-6 text-emerald-600">
+                        <i class="fas fa-spa"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Organic Avocado Shape</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        The natural tapered design comfortably fits the contours of the face, with a wide base for chest support.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Breakdown Section -->
+        <section id="technology" class="py-24 content-wrapper bg-white/50 backdrop-blur-sm rounded-3xl my-12">
+            <h2 class="text-3xl font-bold mb-8">What's Inside</h2>
+            
+            <div class="space-y-4">
+                <div class="flex gap-4 items-start border-b border-gray-200 pb-4">
+                    <span class="text-xs font-mono text-gray-400 pt-1">01</span>
+                    <div>
+                        <h4 class="font-bold text-gray-900">Microcontroller & Sensors</h4>
+                        <p class="text-sm text-gray-500 mt-1">Detects pressure and moisture to auto-activate soothing modes.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start border-b border-gray-200 pb-4">
+                    <span class="text-xs font-mono text-gray-400 pt-1">02</span>
+                    <div>
+                        <h4 class="font-bold text-gray-900">Li-Po Battery</h4>
+                        <p class="text-sm text-gray-500 mt-1">10-hour rechargeable battery powering warmth and haptics.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start border-b border-gray-200 pb-4">
+                    <span class="text-xs font-mono text-gray-400 pt-1">03</span>
+                    <div>
+                        <h4 class="font-bold text-gray-900">Ceramic Heating Core</h4>
+                        <p class="text-sm text-gray-500 mt-1">Maintains a safe, consistent 40°C for muscle relaxation.</p>
+                    </div>
+                </div>
+                <div class="flex gap-4 items-start pb-4">
+                    <span class="text-xs font-mono text-gray-400 pt-1">04</span>
+                    <div>
+                        <h4 class="font-bold text-gray-900">Vibration Motor</h4>
+                        <p class="text-sm text-gray-500 mt-1">Offset weight motor tuned to low frequencies (50-120Hz).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-12 px-8">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <h3 class="font-serif text-2xl mb-4">SilentCrying.</h3>
+                    <p class="text-gray-400 text-sm max-w-xs">
+                        Designing products for the human experience, accepting every emotion as valid.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm text-gray-500 uppercase">Support</h4>
+                    <ul class="text-sm space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white">Shipping</a></li>
+                        <li><a href="#" class="hover:text-white">Returns</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm text-gray-500 uppercase">Legal</h4>
+                    <ul class="text-sm space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white">Privacy</a></li>
+                        <li><a href="#" class="hover:text-white">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-gray-800 text-center text-xs text-gray-600">
+                &copy; 2026 Silent Crying Comfort Labs. All rights reserved.
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- 3D Logic -->
+    <script>
+        // --- 1. SETUP ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        // Soft gradient background effect in Three.js logic handled by transparent canvas over CSS gradient
+        
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 8, 4); // Top-down angle view for avocado shape
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enableZoom = false; // Disable zoom to keep layout clean
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 2.0;
+
+        // --- 2. LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 10, 7);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        // Warmth Light (The core feature)
+        const warmthLight = new THREE.PointLight(0xffae42, 0, 3); // Starts off (intensity 0)
+        warmthLight.position.set(0, 0.5, 0);
+        scene.add(warmthLight);
+
+        // --- 3. GEOMETRY GENERATION (AVOCADO SHAPE) ---
+
+        // Group to hold the entire product
+        const productGroup = new THREE.Group();
+        scene.add(productGroup);
+
+        // A. The Pillow Body (Deformed Torus for Avocado Shape)
+        // Base Torus: Radius 1.6, Tube 0.9
+        const avocadoGeo = new THREE.TorusGeometry(1.6, 0.9, 32, 100);
+        
+        // Morphing into Avocado Shape
+        const pos = avocadoGeo.attributes.position;
+        const vertex = new THREE.Vector3();
+        
+        // We will modify the vertices to taper the top and widen the bottom
+        for (let i = 0; i < pos.count; i++) {
+            vertex.fromBufferAttribute(pos, i);
+            
+            // In TorusGeometry created in XY plane:
+            // X and Y are position on the ring.
+            // Z is the thickness/depth.
+            
+            // Avocado orientation in XY plane:
+            // Y+ is Top (Stem), Y- is Bottom (Wide part).
+            
+            const y = vertex.y;
+            
+            // 1. Tapering the width (X axis) based on height (Y axis)
+            let widthFactor = 1.0;
+            if (y > 0) {
+                // Top half: Taper significantly
+                widthFactor = 1.0 - (y * 0.15); 
+            } else {
+                // Bottom half: Widen slightly
+                widthFactor = 1.0 + (Math.abs(y) * 0.1);
+            }
+            vertex.x *= widthFactor;
+
+            // 2. Adjusting thickness (Z axis) to make it feel organic
+            // Thicker at the bottom, slightly thinner at top
+            let thicknessFactor = 1.0;
+            if (y < 0) {
+                thicknessFactor = 1.0 + (Math.abs(y) * 0.1);
+            }
+            vertex.z *= thicknessFactor;
+
+            pos.setXYZ(i, vertex.x, vertex.y, vertex.z);
+        }
+        
+        avocadoGeo.computeVertexNormals();
+        
+        // Fabric Material (Avocado Green)
+        const fabricMaterial = new THREE.MeshStandardMaterial({
+            color: 0xA7C957, // Sage/Avocado Green
+            roughness: 1.0,  // Very matte, plush
+            metalness: 0.0,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 1.0
+        });
+
+        const pillowMesh = new THREE.Mesh(avocadoGeo, fabricMaterial);
+        pillowMesh.rotation.x = -Math.PI / 2; // Lay flat
+        pillowMesh.scale.set(1, 1, 0.7); // Flatten slightly to look like a pillow
+        pillowMesh.castShadow = true;
+        pillowMesh.receiveShadow = true;
+        
+        productGroup.add(pillowMesh);
+
+        // B. Internal Components (Moved to fit new Avocado Geometry)
+        const internalsGroup = new THREE.Group();
+        productGroup.add(internalsGroup);
+
+        // 1. Battery (Green block) - Moved to wider bottom area
+        const batteryGeo = new THREE.BoxGeometry(0.5, 0.2, 0.8);
+        const batteryMat = new THREE.MeshStandardMaterial({ color: 0x10b981 });
+        const battery = new THREE.Mesh(batteryGeo, batteryMat);
+        battery.position.set(1.5, 0, 1.2); // Side/Bottom area
+        internalsGroup.add(battery);
+
+        // 2. PCB / Microcontroller (Blue wafer)
+        const pcbGeo = new THREE.BoxGeometry(0.4, 0.05, 0.6);
+        const pcbMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.5, roughness: 0.2 });
+        const pcb = new THREE.Mesh(pcbGeo, pcbMat);
+        pcb.position.set(1.5, 0.15, 1.2); 
+        internalsGroup.add(pcb);
+
+        // 3. Vibration Motor (Silver Cylinder)
+        const motorGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.3, 16);
+        const motorMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.8, roughness: 0.2 });
+        const motor = new THREE.Mesh(motorGeo, motorMat);
+        motor.rotation.z = Math.PI / 2;
+        motor.position.set(1.8, 0, 0); // Side
+        internalsGroup.add(motor);
+
+        // 4. Sensors (Small dots distributed)
+        const sensorGeo = new THREE.SphereGeometry(0.05, 8, 8);
+        const sensorMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+        
+        // Adjusted positions for oval ring
+        const posOffsets = [[0, -1.8], [-1.5, 0.8], [1.5, 0.8]];
+        posOffsets.forEach(pos => {
+            const s = new THREE.Mesh(sensorGeo, sensorMat);
+            s.position.set(pos[0], 0.1, pos[1]);
+            internalsGroup.add(s);
+        });
+
+        // 5. Heating Element (Glowing Core Ring)
+        const heatGeo = new THREE.TorusGeometry(0.3, 0.05, 8, 32);
+        const heatMat = new THREE.MeshBasicMaterial({ color: 0xffae42 });
+        const heater = new THREE.Mesh(heatGeo, heatMat);
+        heater.rotation.x = Math.PI / 2;
+        heater.position.set(0, 0, -0.5); // Center hole
+        heater.visible = false; 
+        internalsGroup.add(heater);
+
+
+        // C. Control Panel (Visible on outside)
+        const panelGeo = new THREE.BoxGeometry(0.1, 0.3, 0.5);
+        const panelMat = new THREE.MeshStandardMaterial({ color: 0x1f2937 });
+        const panel = new THREE.Mesh(panelGeo, panelMat);
+        panel.position.set(2.4, 0, 0.5); // Sticking out of the side slightly (wider radius now)
+        productGroup.add(panel);
+
+        // --- 4. STATE & INTERACTION ---
+        let isWarmthOn = false;
+        let isVibrationOn = false;
+        let isXrayOn = false;
+        let time = 0;
+
+        // UI Buttons
+        const btnWarmth = document.getElementById('btn-warmth');
+        const btnVibrate = document.getElementById('btn-vibrate');
+        const btnXray = document.getElementById('btn-xray');
+        const demoTrigger = document.getElementById('demo-trigger');
+
+        // Warmth Toggle
+        function toggleWarmth() {
+            isWarmthOn = !isWarmthOn;
+            
+            if(isWarmthOn) {
+                warmthLight.intensity = 2.5;
+                heater.visible = true; // Show the ring glow
+                btnWarmth.classList.add('border-orange-500', 'bg-orange-50');
+                btnWarmth.querySelector('i').classList.add('text-orange-500');
+            } else {
+                warmthLight.intensity = 0;
+                heater.visible = isXrayOn; // Hide unless xray is on
+                btnWarmth.classList.remove('border-orange-500', 'bg-orange-50');
+                btnWarmth.querySelector('i').classList.remove('text-orange-500');
+            }
+        }
+
+        // Vibration Toggle
+        function toggleVibration() {
+            isVibrationOn = !isVibrationOn;
+            if(isVibrationOn) {
+                btnVibrate.classList.add('border-indigo-500', 'bg-indigo-50');
+                btnVibrate.querySelector('i').classList.add('text-indigo-500');
+            } else {
+                btnVibrate.classList.remove('border-indigo-500', 'bg-indigo-50');
+                btnVibrate.querySelector('i').classList.remove('text-indigo-500');
+            }
+        }
+
+        // X-Ray Toggle
+        function toggleXray() {
+            isXrayOn = !isXrayOn;
+            
+            if(isXrayOn) {
+                fabricMaterial.opacity = 0.25;
+                fabricMaterial.transparent = true;
+                heater.visible = true;
+                btnXray.classList.add('bg-blue-100', 'text-blue-700');
+            } else {
+                fabricMaterial.opacity = 1.0;
+                fabricMaterial.transparent = true; // Keep true but opacity 1
+                heater.visible = isWarmthOn;
+                btnXray.classList.remove('bg-blue-100', 'text-blue-700');
+            }
+        }
+
+        // Event Listeners
+        btnWarmth.addEventListener('click', toggleWarmth);
+        btnVibrate.addEventListener('click', toggleVibration);
+        btnXray.addEventListener('click', toggleXray);
+        demoTrigger.addEventListener('click', () => {
+            // Smooth scroll to demo area if needed, or just highlight controls
+            btnWarmth.click();
+            setTimeout(() => btnVibrate.click(), 500);
+            setTimeout(() => btnXray.click(), 1000);
+        });
+
+        // --- 5. ANIMATION LOOP ---
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            time += 0.1;
+
+            // Vibration Effect
+            if(isVibrationOn) {
+                // Jiggle the product group slightly
+                productGroup.position.x = Math.sin(time * 20) * 0.02;
+                productGroup.position.y = Math.cos(time * 20) * 0.02;
+                
+                // Pulse the motor color
+                motor.material.emissive.setHex(time % 2 > 1 ? 0x444444 : 0x000000);
+            } else {
+                productGroup.position.set(0,0,0);
+                motor.material.emissive.setHex(0x000000);
+            }
+
+            // Warmth Pulse
+            if(isWarmthOn) {
+                warmthLight.intensity = 2.0 + Math.sin(time * 0.05) * 0.5; // Breathing light
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // --- 6. RESIZE HANDLER ---
+        window.addEventListener('resize', () => {
+            // Update camera
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            
+            // Layout logic for mobile
+            if(window.innerWidth < 1024) {
+                // On mobile, maybe center the object differently
+                controls.autoRotateSpeed = 1.0;
+            }
+        });
+
+        // Remove Loader
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    animate();
+                }, 500);
+            }, 1000);
+        };
+
+    </script>
+</body>
+</html>
